@@ -40,7 +40,20 @@
 | 5 | **Extended range** — Messages hop across devices to reach distant recipients |
 | 6 | **Free & open source** — No subscriptions, no ads, fully auditable |
 
-### 1.3 Platform Scope
+### 1.3 Wireless Technology Comparison
+
+| Technology / Mode | Range (Urban/City) | Range (Open Terrain) | Max Data Rate | Power Consumption |
+| --- | --- | --- | --- | --- |
+| **Meshtastic (LoRa)** | **500 m — 2 km** | **15 — 100+ km** | **0.3 — 27 Kbps** | **Ultra Low** |
+| **BT 5.0 PHY LE 2M** | **5 — 10 m** | **30 — 50 m** | **2 Mbps** | **Very Low** |
+| **BT 5.0 PHY LE Coded** | **30 — 50 m** | **200 — 400+ m** | **125 Kbps** | **Low** |
+| **Wi-Fi 2.4 GHz** | **20 — 40 m** | **100 — 150 m** | **~300 Mbps** | **High** |
+| **Wi-Fi 5 GHz** | **10 — 20 m** | **60 — 80 m** | **~1.3 Gbps** | **Very High** |
+
+
+---
+
+### 1.4 Platform Scope
 
 | Stage | Platform | Target |
 |-------|----------|--------|
