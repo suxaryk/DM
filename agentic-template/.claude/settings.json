@@ -1,0 +1,50 @@
+{
+  "model": "claude-opus-4-7",
+  "permissions": {
+    "bash": {
+      "unrestricted": [
+        "gradle",
+        "java",
+        "kotlin",
+        "git",
+        "docker",
+        "ls",
+        "find",
+        "grep",
+        "cat",
+        "head",
+        "tail"
+      ]
+    },
+    "read": {
+      "unrestricted": true
+    },
+    "edit": {
+      "unrestricted": true
+    },
+    "write": {
+      "unrestricted": true
+    }
+  },
+  "hooks": {
+    "sessionStart": {
+      "script": "echo 'Welcome to agentic-template. Read AGENTS.md for your role.'",
+      "condition": "always"
+    },
+    "beforeEdit": {
+      "script": "echo 'Editing file in scope.'",
+      "condition": "always"
+    }
+  },
+  "statusLine": {
+    "leftSegment": "{branch} • {selection}",
+    "rightSegment": "{model} • {mode}",
+    "color": "cyan"
+  },
+  "aiContext": {
+    "codebase": true,
+    "gitStatus": true,
+    "nodeModules": false,
+    "maxContextSize": 100000
+  }
+}

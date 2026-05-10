@@ -1,0 +1,111 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Build project
+        run: ./gradlew build -x test --no-daemon
+
+      - name: Create release notes
+        id: release_notes
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/}
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+          # Generate changelog (basic example)
+          CHANGELOG=$(git log --oneline $(git describe --tags --abbrev=0 HEAD^)..HEAD)
+          echo "changelog<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGELOG" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Build Docker image
+        if: hashFiles('Dockerfile') != ''
+        run: |
+          docker build -t app:${{ steps.release_notes.outputs.version }} .
+          docker tag app:${{ steps.release_notes.outputs.version }} app:latest
+
+      - name: Push Docker image (if pushing to registry)
+        if: hashFiles('Dockerfile') != ''
+        run: |
+          # Configure your registry credentials here
+          # docker login -u ${{ secrets.REGISTRY_USER }} -p ${{ secrets.REGISTRY_PASSWORD }}
+          # docker push app:${{ steps.release_notes.outputs.version }}
+          echo "Docker push configured in CI/CD"
+        continue-on-error: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ steps.release_notes.outputs.version }}
+          body: |
+            # Release ${{ steps.release_notes.outputs.version }}
+
+            ## Changes
+            ```
+            ${{ steps.release_notes.outputs.changelog }}
+            ```
+
+            ## Installation
+
+            ### Gradle
+            ```gradle
+            implementation("com.example:app:${{ steps.release_notes.outputs.version }}")
+            ```
+
+            ### Maven
+            ```xml
+            <dependency>
+              <groupId>com.example</groupId>
+              <artifactId>app</artifactId>
+              <version>${{ steps.release_notes.outputs.version }}</version>
+            </dependency>
+            ```
+
+            ## Artifacts
+            - JAR: `app-${{ steps.release_notes.outputs.version }}.jar`
+            - Docker: `app:${{ steps.release_notes.outputs.version }}`
+
+          files: |
+            build/libs/app-*.jar
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Notify Slack
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: |
+            Release ${{ steps.release_notes.outputs.version }} - ${{ job.status }}
+            Artifacts available on GitHub Releases
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        continue-on-error: true
+
+      - name: Deploy to staging (optional)
+        if: success()
+        run: |
+          echo "Configure deployment to staging environment here"
+          # ./scripts/deploy-staging.sh ${{ steps.release_notes.outputs.version }}
+        continue-on-error: true
